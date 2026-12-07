@@ -452,11 +452,20 @@ function drawNextMeal(ctx, st) {
   const label = `NEXT — SHE EATS ${meal.world} ON DAY ${meal.day}`;
   ctx.font = `700 11px ${FONT}`;
   const lw = ctx.measureText(label).width + 16;
-  const lx = Math.max(8, Math.min(W - lw - 8, w.x - lw / 2));
-  pill(ctx, lx, w.y - w.r - 30, lw, 20, 'rgba(14,9,26,0.9)');
+  let lx = Math.max(8, Math.min(W - lw - 8, w.x - lw / 2));
+  const py = w.y - w.r - 30;
+  // The fork block sits centered under the Widow (x ~300-740, y ~375-452).
+  // A NEXT pill centred on DEW strikes straight through its far-side sum
+  // line — slide the pill clear of the fork text instead: left-side meals
+  // go left of it (right edge 230, clear of DEW's scan rings), right-side
+  // meals go right of it (left edge 756, clear of the L4 thread).
+  if (lx < 740 && lx + lw > 300 && py < 452 && py + 20 > 375) {
+    lx = w.x < 520 ? 230 - lw : 756;
+  }
+  pill(ctx, lx, py, lw, 20, 'rgba(14,9,26,0.9)');
   ctx.strokeStyle = 'rgba(232,74,106,0.7)'; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.roundRect(lx, w.y - w.r - 30, lw, 20, 8); ctx.stroke();
-  text(ctx, label, lx + lw / 2, w.y - w.r - 16, 11, CRIMSON, true, 'center');
+  ctx.beginPath(); ctx.roundRect(lx, py, lw, 20, 8); ctx.stroke();
+  text(ctx, label, lx + lw / 2, py + 14, 11, CRIMSON, true, 'center');
 }
 
 // The two clocks on the hull, ticked every shot.
